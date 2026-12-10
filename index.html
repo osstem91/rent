@@ -1,0 +1,768 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>장비 대여신청서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 대여 신청서 한 장. 왼쪽에 신청 양식, 오른쪽(모바일은 아래)에 선택한 물품 요약. */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #5d6b76;
+  --line: #d6dde2;
+  --accent: #0f6b6b;
+  --accent-fg: #ffffff;
+  --accent-soft: #e0f0ef;
+  --warn: #a4501a;
+  --ok: #1f7a46;
+  --font: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1619; --surface: #172127; --fg: #e6edf0; --muted: #94a3ad; --line: #2b3a42;
+    --accent: #4fc0bb; --accent-fg: #062321; --accent-soft: #14312f; --warn: #e49b66; --ok: #6fcf97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1619; --surface: #172127; --fg: #e6edf0; --muted: #94a3ad; --line: #2b3a42;
+  --accent: #4fc0bb; --accent-fg: #062321; --accent-soft: #14312f; --warn: #e49b66; --ok: #6fcf97;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; padding-bottom: 18px; border-bottom: 2px solid var(--fg); margin-bottom: 24px; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.head-act { display: flex; align-items: center; gap: 14px; }
+.head-act .btn { width: auto; padding: 0 22px; white-space: nowrap; }
+@media (max-width: 480px) { .head-act { width: 100%; justify-content: space-between; } }
+.doc-no { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
+h2 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 1.08rem; letter-spacing: 0.01em; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h2 { flex-wrap: wrap; }
+h2 small { font-weight: 400; color: var(--muted); font-size: 0.82rem; margin-left: auto; text-align: right; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+.full { grid-column: 1 / -1; }
+.top { padding: 10px 14px; }
+.fields.row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
+@media (max-width: 640px) { .fields.row3 { grid-template-columns: minmax(0, 1fr); } }
+label.l { display: block; font-size: 0.82rem; font-weight: 500; margin-bottom: 4px; }
+label.l em { color: var(--warn); font-style: normal; }
+input[type=text], input[type=tel], input[type=date], select, textarea {
+  width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; min-height: 42px; }
+textarea { resize: vertical; min-height: 84px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.err { color: var(--warn); font-size: 0.78rem; margin-top: 3px; min-height: 0; }
+input.bad, select.bad, textarea.bad { border-color: var(--warn); }
+.hint { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
+
+.search { margin-bottom: 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tab { font: inherit; font-size: 0.85rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tab:hover { border-color: var(--accent); }
+.tab[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tab .badge { font-family: var(--mono); font-size: 0.72rem; background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px 16px; align-items: start; }
+.gcards .cards { grid-template-columns: minmax(0, 1fr); }
+.subh { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); letter-spacing: 0.02em; }
+h2.sub { margin-top: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.pcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tag tag" "nm step" "dots cnt"; align-items: center; column-gap: 10px; row-gap: 2px; min-width: 0; padding: 10px 10px 10px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.pcard.nodots { grid-template-areas: "tag tag" "nm step" "cnt cnt"; }
+.pcard.nodots .cnt { text-align: left; }
+.pcard.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.pcard.on .nm::before { content: "\2713  "; color: var(--accent); }
+.pcard.on .step output { color: var(--accent); font-weight: 700; }
+.pcard .tag { grid-area: tag; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); line-height: 1.2; }
+#catalogCam .nm-sub { display: block; }
+.pcard .nm-sub { display: inline-block; font-weight: 500; font-size: 0.82rem; color: var(--muted); }
+.pcard .nm { grid-area: nm; font-weight: 700; font-size: 0.97rem; line-height: 1.35; overflow-wrap: anywhere; }
+.dots { grid-area: dots; display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.dots i { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--muted); background: transparent; }
+.dots i.f { background: var(--accent); border-color: var(--accent); }
+.dots i { position: relative; }
+.dots i.r { cursor: help; }
+.dots i.r::after { content: ""; position: absolute; inset: -4px; }
+.dots i.r { background: repeating-linear-gradient(135deg, var(--warn) 0 1.5px, transparent 1.5px 4px); border-color: var(--warn); }
+.pcard .foot { display: contents; }
+.pcard .cnt { grid-area: cnt; text-align: right; margin-top: 4px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.step { grid-area: step; display: inline-flex; align-items: center; flex: none; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--surface); }
+.step button { width: 36px; height: 36px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 1.15rem; cursor: pointer; }
+.step button:hover:not(:disabled) { background: var(--accent-soft); }
+.step button:disabled { color: var(--line); cursor: not-allowed; }
+.step output { min-width: 30px; text-align: center; font-family: var(--mono); font-size: 1.05rem; font-weight: 500; }
+.pcard.on .step { border-color: var(--accent); }
+
+aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 860px) { aside { position: static; } }
+.sum-list { list-style: none; margin: 0; padding: 0; }
+.sum-cat { margin: 12px 0 2px; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--muted); }
+.sum-cat:first-child { margin-top: 0; }
+.sum-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 0.97rem; }
+.sum-list .q { font-family: var(--mono); flex: none; }
+.sum-empty { color: var(--muted); font-size: 0.88rem; margin: 0; }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 10px; border-top: 2px solid var(--fg); font-weight: 700; font-size: 1.15rem; }
+.agree { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; margin: 14px 0; }
+.agree input { margin-top: 4px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.btn { width: 100%; min-height: 46px; font: inherit; font-weight: 700; background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 4px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.55; cursor: wait; }
+aside .btn { margin-top: 14px; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); margin-top: 8px; }
+.msg { font-size: 0.85rem; margin-top: 10px; color: var(--warn); }
+.done { text-align: left; }
+.done .no { font-family: var(--mono); font-size: 1.3rem; color: var(--accent); margin: 4px 0 12px; }
+.done .ok { color: var(--ok); font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--muted); font-size: 0.78rem; margin: 0 0 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--muted); vertical-align: -1px; margin-right: 5px; }
+.legend i.f { background: var(--accent); border-color: var(--accent); }
+.legend i.u { background: var(--line); border-color: var(--line); }
+.legend i.r { background: repeating-linear-gradient(135deg, var(--warn) 0 1.5px, transparent 1.5px 4px); border-color: var(--warn); }
+.navlink { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
+.navlink:hover { background: var(--accent-soft); }
+.rhead, .rrow { display: grid; grid-template-columns: 104px minmax(150px, 260px) minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; }
+.rhead { padding: 0 0 6px; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--muted); border-bottom: 2px solid var(--fg); }
+.rrow { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.r-date { font-family: var(--mono); font-size: 0.92rem; }
+.r-name { font-weight: 700; overflow-wrap: anywhere; }
+.r-items { min-width: 0; line-height: 1.7; font-size: 0.92rem; overflow-wrap: anywhere; padding: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.r-it { white-space: nowrap; }
+.r-sep { margin: 0 8px; color: var(--muted); }
+.r-line { display: flex; flex-wrap: wrap; gap: 6px; }
+.r-line[data-g="카메라"] .r-chip { font-weight: 700; background: var(--accent-soft); border-color: var(--accent); }
+.r-q { color: var(--accent); font-family: var(--mono); font-size: 0.82rem; font-weight: 700; }
+.r-chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 0.9rem; }
+.r-chip small { color: var(--muted); font-size: 0.74rem; }
+.r-memo { margin-left: 8px; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+.retbtn { min-height: 44px; padding: 0 20px; font: inherit; font-weight: 700; background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.retbtn:hover { filter: brightness(1.08); }
+.retbtn.armed { background: var(--warn); color: #fff; }
+.retbtn:disabled { opacity: 0.55; cursor: wait; }
+#rentTip { position: fixed; z-index: 50; display: none; white-space: pre-line; max-width: 260px; padding: 8px 12px; background: var(--fg); color: var(--bg); border-radius: 6px; font-size: 0.86rem; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; overflow-wrap: anywhere; }
+.chip.used { cursor: help; }
+.chip.used:hover { border-color: var(--line); }
+.syncbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+.syncbar span { min-width: 0; overflow-wrap: anywhere; }
+.syncbar button { background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.rrow.done { color: var(--muted); }
+.rrow.done .r-name { font-weight: 500; }
+.r-ret { font-family: var(--mono); font-size: 0.8rem; text-align: right; white-space: nowrap; }
+.r-act { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.retbtn.undo { min-height: 36px; padding: 0 14px; background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.retbtn.undo:hover { background: var(--accent-soft); filter: none; }
+@media (max-width: 700px) {
+  .rhead { display: none; }
+  .rrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "date btn" "name btn" "items items"; gap: 4px 12px; }
+  .r-date { grid-area: date; } .r-name { grid-area: name; } .r-items { grid-area: items; margin-top: 4px; } .retbtn, .r-ret, .r-act { grid-area: btn; }
+  .r-act { flex-direction: column; align-items: flex-end; gap: 4px; }
+}
+body.on-returns .mbar { display: none !important; }
+.mbar { display: none; }
+@media (max-width: 860px) {
+  .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 10px; align-items: center; background: var(--surface); border-top: 1px solid var(--line);
+    padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .mb-sum { flex: 1; min-width: 0; pointer-events: none; text-align: left; font: inherit; font-size: 0.82rem; line-height: 1.35; font-weight: 600; background: none; border: 0; color: var(--fg); min-height: 44px; padding: 0; cursor: pointer; }
+  .mbar .btn { width: auto; padding: 0 20px; white-space: nowrap; }
+  aside .btn, aside .card h2, #summary { display: none; }
+  aside .card:has(#msg:empty) { display: none; }
+  .wrap { padding-bottom: 96px; }
+}
+/* 2 터치 화면: 버튼과 글씨를 키움 */
+@media (max-width: 860px), (pointer: coarse) {
+  .step button { width: 42px; height: 42px; font-size: 1.3rem; }
+  .step output { min-width: 30px; }
+  .pcard .nm { font-size: 1rem; }
+  .pcard .nm-sub { font-size: 0.86rem; }
+  .pcard .cnt { font-size: 0.84rem; }
+  .dots i { width: 11px; height: 11px; }
+}
+.pgroup { grid-template-areas: "tag tag" "nm cnt" "chips chips"; }
+.pgroup .cnt { margin-top: 0; }
+.pgroup .nm { white-space: nowrap; }
+.chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { min-width: 44px; height: 40px; padding: 0 8px; font: inherit; font-size: 1rem; line-height: 1; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.cards.cards-row { display: flex; flex-wrap: wrap; }
+.cards.cards-row { gap: 8px; }
+.cards.cards-row > .pcard { min-width: min-content; padding-left: 14px; padding-right: 14px; }
+.cards.cards-row .chips { gap: 4px; }
+.cards.cards-row .chip { min-width: 36px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .cards.cards-row { flex-wrap: wrap; gap: 8px; }
+  .cards.cards-row > .pcard { padding: 10px 10px; }
+  .cards.cards-row .chips { gap: 4px; }
+  .cards.cards-row .chip { min-width: 0; flex: 1 1 0; max-width: 56px; height: 40px; padding: 0 2px; }
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.chip[aria-pressed="true"]::after { content: " \2713"; font-size: 0.75rem; }
+.chip:disabled, .chip.used { color: var(--muted); background: var(--line); text-decoration: line-through; cursor: not-allowed; opacity: 0.7; }
+</style>
+
+<div class="wrap" id="viewApply">
+  <header>
+    <div>
+      <h1>장비 대여신청서</h1>
+      <p>이름과 대여일을 적고, 필요하면 메모를 남긴 뒤 아래에서 물품을 선택하세요.</p>
+    </div>
+    <div class="head-act">
+      <a class="navlink" id="navReturns" href="#returns">반납 관리 →</a>
+      <div class="doc-no" id="today"></div>
+    </div>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="card top">
+      <div class="fields row3">
+        <div><label class="l" for="name">이름 <em>*</em></label><input type="text" id="name" autocomplete="name"><div class="err" data-for="name"></div></div>
+        <div><label class="l" for="start">대여일 <em>*</em></label><input type="date" id="start"><div class="err" data-for="start"></div></div>
+        <div><label class="l" for="purpose">메모 <span style="color:var(--muted);font-weight:400">(선택)</span></label><input type="text" id="purpose"><div class="err" data-for="purpose"></div></div>
+      </div>
+    </section>
+    <div class="grid">
+      <div>
+        <div id="xqdBox"></div>
+        <section class="card">
+          <input type="text" id="q" class="search" aria-label="카메라 검색">
+          <p class="legend"><span><i></i>보유 개수</span><span><i class="f"></i>선택한 개수</span><span><i class="r"></i>대여중</span></p>
+          <h2 class="sub">카메라 <small>카메라 선택한 후, 렌즈 선택 가능</small></h2>
+          <div id="catalogCam"></div>
+          <div class="err" data-for="items"></div>
+        </section>
+
+        <div id="cardBoxes"></div>
+
+        <section class="card" id="lensBox" hidden>
+          <h2>렌즈 <small>선택한 카메라에 맞는 렌즈입니다</small></h2>
+          <div id="catalogLens"></div>
+        </section>
+
+        <section class="card">
+          <h2>주변기기 <small>삼각대 · 조명 · 기타</small></h2>
+          <div id="catalog"></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h2>신청 목록</h2>
+          <div id="summary"></div>
+          <button type="submit" class="btn js-submit" id="submit" form="form">대여 신청하기</button>
+          <div class="msg" id="msg" role="alert"></div>
+        </section>
+      </aside>
+    </div>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <div class="ok">신청이 접수되었습니다</div>
+    <div class="no" id="doneNo"></div>
+    <div id="doneBody"></div>
+    <button type="button" class="btn ghost" id="again">새 신청서 작성</button>
+  </section>
+</div>
+
+<div class="wrap" id="viewReturns" hidden>
+  <header>
+    <div>
+      <h1>반납 관리</h1>
+      <p>대여일, 대여자, 품목 순서로 보여줍니다. 반납을 확인하면 오른쪽 "반납완료"를 누르세요.</p>
+    </div>
+    <div class="head-act"><a class="navlink" href="#apply">← 대여신청서</a></div>
+  </header>
+  <div class="msg" id="retNote" role="status"></div>
+  <div class="syncbar"><span id="syncStat" role="status">Google Sheets 연결 정보를 확인하는 중입니다.</span><button type="button" class="navlink" id="syncBtn">지금 시트에 기록</button></div>
+  <section class="card">
+    <h2>대여중 <small id="retCount"></small></h2>
+    <div class="rhead" aria-hidden="true"><span>대여일</span><span>대여자</span><span>품목</span><span></span></div>
+    <div id="retActive"></div>
+  </section>
+  <section class="card">
+    <h2>반납 완료 <small id="retDoneCount"></small></h2>
+    <div id="retDone"></div>
+  </section>
+</div>
+
+<div class="mbar"><button type="button" class="mb-sum" id="mbSum"><span id="mbText">선택한 물품 없음</span></button><button type="submit" class="btn js-submit" form="form">대여 신청하기</button></div>
+
+<script>
+const DATA = [
+  ["카메라", [["캠코더 (Sony FS9)",1],["캠코더 (Sony FS7)",3],["캠코더 (Sony Z90)",5],["DSLR (Sony a1)",1],["DSLR (Canon 5D Mark IV)",2],["Gopro",2]]],
+  ["캠코더렌즈", [["18-110mm",3],["28-135mm",2],["MK18-55mm",1],["MK50-135mm",1]]],
+  ["sony렌즈", [["16-35mm",1],["18-105mm",1],["24-70mm",1],["70-300mm",2],["50mm",1],["90mm macro",1],["200-600mm",2]]],
+  ["canon렌즈", [["24-70mm",1],["24-105mm",1],["50mm",1],["100mm macro",1],["70-200mm",1]]],
+  ["XQD 메모리카드", [["120GB ①",1],["120GB ②",1],["120GB ③",1],["120GB ④",1],["120GB ⑤",1],["256GB ①",1]]],
+  ["CFX 메모리카드", [["128GB",2]]],
+  ["SD카드", [["64GB ①",1],["64GB ②",1],["64GB ③",1],["64GB ④",1],["64GB ⑤",1],["64GB ⑥",1],["64GB ⑦",1],["64GB ⑧",1],["64GB ⑨",1],["64GB ⑩",1]]],
+  ["주변기기", [["삼각대 (FSB10, FSB8)",3],["삼각대 (가벼운것)",3],["모노포드",4],["A스탠드",5],["조명 (Forza)",2],["표준모니터",2],["무선마이크",4],["짐벌 (DJI)",1]]]
+];
+const $ = id => document.getElementById(id);
+const qty = {};          // key -> count
+const items = [];        // flat list
+DATA.forEach(([cat, list]) => list.forEach(([name, stock]) => items.push({ key: cat + "|" + name, cat, name, stock, total: stock })));
+
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
+const today = iso(new Date());
+$("today").textContent = "작성일 " + today;
+$("start").min = today; $("start").value = today;
+try { const n0 = localStorage.getItem("rentalName"); if (n0) $("name").value = n0; } catch (e) {}
+
+let activeCat = "전체";
+const GROUPS = ["삼각대", "조명", "기타"];
+items.forEach(i => {
+  i.grp = i.cat === "카메라" ? "카메라"
+    : /렌즈/.test(i.cat) ? "렌즈"
+    : /메모리카드|SD카드/.test(i.cat) ? "메모리카드"
+    : /삼각대|모노포드/.test(i.name) ? "삼각대"
+    : /Fomex|Forza|소프트박스|A스탠드/.test(i.name) ? "조명" : "기타";
+});
+// 렌즈와 메모리카드는 맞는 카메라를 선택해야 목록에 나타납니다.
+const NEEDS = {
+  "캠코더렌즈": k => k === "카메라|캠코더 (Sony FS9)" || k === "카메라|캠코더 (Sony FS7)",
+  "sony렌즈": k => k === "카메라|DSLR (Sony a1)",
+  "canon렌즈": k => k === "카메라|DSLR (Canon 5D Mark IV)",
+  "CFX 메모리카드": k => k === "카메라|DSLR (Sony a1)"
+};
+const unlocked = c => !NEEDS[c] || items.some(i => qty[i.key] && NEEDS[c](i.key));
+const lockSig = () => DATA.map(d => unlocked(d[0]) ? 1 : 0).join("");
+function pruneLocked() { items.forEach(i => { if (qty[i.key] && !unlocked(i.cat)) delete qty[i.key]; }); }
+function renderTabs() {
+  const t = $("tabs"); if (!t) return; t.textContent = "";
+  ["전체"].concat(GROUPS).forEach(c => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.setAttribute("aria-pressed", String(c === activeCat));
+    b.append(c);
+    const n = items.filter(i => (c === "전체" ? (i.grp !== "카메라" && i.grp !== "렌즈" && i.grp !== "메모리카드") : i.grp === c) && qty[i.key]).reduce((a, i) => a + qty[i.key], 0);
+    if (n) { const g = document.createElement("span"); g.className = "badge"; g.textContent = n; b.appendChild(g); }
+    b.onclick = () => { activeCat = c; renderTabs(); renderCatalog(); };
+    t.appendChild(b);
+  });
+}
+function paint(card, i) {
+  const n = qty[i.key] || 0;
+  card.classList.toggle("on", n > 0);
+  card.querySelector("output").textContent = n;
+  const bs = card.querySelectorAll(".step button"); bs[0].disabled = n === 0; bs[1].disabled = n >= i.stock;
+  const rented = Math.max(0, i.total - i.stock);
+  card.querySelectorAll(".dots i").forEach((d, k) => { d.classList.toggle("r", k < rented); d.classList.toggle("f", k >= rented && k - rented < n); });
+  card.querySelector(".cnt").textContent = n + " / " + i.stock + "개";
+}
+function renderCam() {
+  const term = $("q").value.trim().toLowerCase();
+  drawGrid($("catalogCam"), items.filter(i => i.grp === "카메라" && (!term || (i.cat + " " + i.name).toLowerCase().includes(term))), false, "");
+}
+function renderCatalog() {
+  const term = $("q").value.trim().toLowerCase();
+  const inTab = i => i.grp !== "카메라" && i.grp !== "렌즈" && i.grp !== "메모리카드" && (activeCat === "전체" || i.grp === activeCat);
+  const rows = items.filter(i => inTab(i) && (unlocked(i.cat) || qty[i.key]));   // 주변기기는 검색어와 상관없이 모두 보여줍니다
+  const locked = !term && !rows.length && items.some(i => inTab(i) && !unlocked(i.cat));
+  const root = $("catalog"); root.textContent = "";
+  if (!rows.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "검색 결과가 없습니다."; root.appendChild(p); }
+  const wrapG = document.createElement("div"); wrapG.className = "groups"; root.appendChild(wrapG);
+  GROUPS.forEach(g => {
+    const rs = rows.filter(i => i.grp === g); if (!rs.length) return;
+    const col = document.createElement("div");
+    const h = document.createElement("h3"); h.className = "subh"; h.textContent = g; col.appendChild(h);
+    const d = document.createElement("div"); d.className = "gcards"; col.appendChild(d); wrapG.appendChild(col); drawGrid(d, rs, false, "");
+  });
+  renderLens(term);
+  renderSd(term);
+}
+const MEM_NUM = ["XQD 메모리카드", "SD카드"];          // 번호 버튼으로 고르는 카드 (한 박스, 한 줄)
+const MEM_SHORT = { "XQD 메모리카드": "XQD", "SD카드": "SD" };
+const CARD_BOXES = [["CFX 메모리카드", "Sony a1에 사용하는 메모리카드입니다"]];   // 따로 보여주는 카드
+function renderSd(term) {
+  const root = $("cardBoxes"); root.textContent = ""; const xq = $("xqdBox"); xq.textContent = "";
+  // 메모리카드 박스: XQD 120GB, XQD 256GB, SD 64GB 카드를 한 줄에 (SD는 맞는 카메라를 고르면 나타납니다)
+  const mem = items.filter(i => MEM_NUM.includes(i.cat) && numRe.test(i.name) && (unlocked(i.cat) || qty[i.key]));
+  if (mem.length) {
+    const sec = document.createElement("section"); sec.className = "card";
+    const h = document.createElement("h2"); h.textContent = "메모리카드"; sec.appendChild(h);
+    const g = document.createElement("div"); g.className = "cards cards-row";
+    const seen = new Set();
+    mem.forEach(i => {
+      const gk = i.cat + "|" + numRe.exec(i.name)[1]; if (seen.has(gk)) return; seen.add(gk);
+      const units = mem.filter(r => r.cat === i.cat && numRe.exec(r.name)[1] === numRe.exec(i.name)[1]);
+      const c = groupCard(units, false); c.style.flex = units.length + " 1 " + Math.max(units.length * 40 + 28, 136) + "px"; g.appendChild(c);
+    });
+    sec.appendChild(g); xq.appendChild(sec);
+  }
+  CARD_BOXES.forEach(([cat, note]) => {
+    const rows = items.filter(i => i.cat === cat && (unlocked(cat) || qty[i.key]));   // 전용 메모리카드도 검색어와 상관없이 모두 보여줍니다
+    if (!rows.length) return;
+    const sec = document.createElement("section"); sec.className = "card";
+    const h = document.createElement("h2"); h.append(cat); const sm = document.createElement("small"); sm.textContent = note; h.appendChild(sm);
+    const box = document.createElement("div");
+    sec.append(h, box); root.appendChild(sec);
+    drawGrid(box, rows, false, "");
+  });
+}
+function renderLens(term) {
+  const open = items.filter(i => i.grp === "렌즈" && (unlocked(i.cat) || qty[i.key]));
+  const rows = open;   // 선택한 카메라의 전용 렌즈는 검색어와 상관없이 모두 보여줍니다
+  $("lensBox").hidden = !rows.length;
+  drawGrid($("catalogLens"), rows, true, "");
+}
+// 번호가 붙은 물품(예: 120GB ①~⑤)은 한 카드에 번호 버튼으로 묶고, 어떤 번호를 가져가는지 기록합니다.
+const numRe = /^(.*?)\s*([\u2460-\u2473])$/;
+const capOf = i => (typeof avail === "function" ? avail(i) : i.stock);
+function mergeSel(list) {
+  const out2 = [], idx = {};
+  list.forEach(s => {
+    const m = numRe.exec(s.name);
+    if (!m) { out2.push({ category: s.category, name: s.name, qty: s.qty }); return; }
+    const k = s.category + "|" + m[1];
+    if (idx[k] === undefined) { idx[k] = out2.length; out2.push({ category: s.category, name: m[1] + " ", qty: 0 }); }
+    out2[idx[k]].name += m[2]; out2[idx[k]].qty += s.qty;
+  });
+  return out2;
+}
+// 대여중인 번호 칩에 마우스를 올리면(터치는 누르면) 대여일자, 이름 / 메모를 보여줍니다.
+let rentTipEl = null, rentTipFor = "";
+function rentInfo(key, idx) {
+  const hs = allReqs.filter(r => !isDone(r) && (r.items || []).some(x => x.category + "|" + x.name === key)).sort((a, b) => String(a.start || "").localeCompare(String(b.start || "")));
+  const fmt = r => "대여일자 " + (r.start || "-") + "\n" + (r.name || "-") + (r.purpose ? " / " + r.purpose : "");
+  if (idx !== undefined) {   // 대여중 아이콘 k번째 = 대여중인 k번째 개수 (신청 순서대로 수량만큼 펼침)
+    const flat = [];
+    hs.forEach(r => { const q = (r.items || []).filter(x => x.category + "|" + x.name === key).reduce((t, x) => t + (Number(x.qty) || 0), 0); for (let n = 0; n < q; n++) flat.push(r); });
+    if (flat[idx]) return fmt(flat[idx]);
+  }
+  return hs.length ? hs.map(fmt).join("\n\n") : "대여중";
+}
+function showRentTip(el, key, idx) {
+  if (!rentTipEl) { rentTipEl = document.createElement("div"); rentTipEl.id = "rentTip"; rentTipEl.setAttribute("role", "tooltip"); document.body.appendChild(rentTipEl); }
+  const T = rentTipEl; T.textContent = rentInfo(key, idx); T.style.display = "block"; rentTipFor = idx === undefined ? key : key + "#" + idx;
+  const b = el.getBoundingClientRect(), w = T.offsetWidth, h = T.offsetHeight;
+  T.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + "px";
+  T.style.top = (b.top - h - 8 < 8 ? b.bottom + 8 : b.top - h - 8) + "px";
+}
+function hideRentTip() { if (rentTipEl) rentTipEl.style.display = "none"; rentTipFor = ""; }
+document.addEventListener("click", hideRentTip);
+function groupCard(units, showTag) {
+  const card = document.createElement("div"); card.className = "pcard pgroup";
+  if (showTag) { const tg = document.createElement("div"); tg.className = "tag"; tg.textContent = units[0].cat; card.appendChild(tg); }
+  const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = (MEM_SHORT[units[0].cat] ? MEM_SHORT[units[0].cat] + " " : "") + numRe.exec(units[0].name)[1]; card.appendChild(nm);
+  const cnt = document.createElement("span"); cnt.className = "cnt";   // "선택 n / n개" 문구는 화면에 넣지 않습니다
+  const chips = document.createElement("div"); chips.className = "chips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-label", nm.textContent + " 번호 선택"); card.appendChild(chips);
+  const btns = units.map(u => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = numRe.exec(u.name)[2]; b.setAttribute("aria-label", u.name);
+    b.onpointerenter = e => { if (e.pointerType === "mouse" && b.classList.contains("used")) showRentTip(b, u.key); };
+    b.onpointerleave = e => { if (e.pointerType === "mouse") hideRentTip(); };
+    b.onfocus = () => { if (b.classList.contains("used")) showRentTip(b, u.key); };
+    b.onblur = hideRentTip;
+    b.onclick = e => {
+      if (b.classList.contains("used")) {   // 대여중인 번호: 선택은 막고 대여 정보만 보여줍니다 (터치는 누르면 열고 닫음)
+        e.stopPropagation();
+        if (e.pointerType !== "mouse") { if (rentTipFor === u.key) hideRentTip(); else showRentTip(b, u.key); }
+        return;
+      }
+      if (qty[u.key]) delete qty[u.key]; else if (capOf(u) >= 1) qty[u.key] = 1;
+      sync(); renderSummary(); renderTabs(); clearErr("items");
+    };
+    chips.appendChild(b); return b;
+  });
+  function sync() {
+    let n = 0;
+    units.forEach((u, k) => {
+      const on = !!qty[u.key]; if (on) n++;
+      const gone = !on && capOf(u) < 1;
+      btns[k].setAttribute("aria-pressed", String(on)); btns[k].setAttribute("aria-disabled", String(gone)); btns[k].classList.toggle("used", gone);
+    });
+    card.classList.toggle("on", n > 0);
+    cnt.textContent = "선택 " + n + " / " + units.length + "개";
+  }
+  sync(); return card;
+}
+function drawGrid(root, rows, showTag, emptyMsg) {
+  root.textContent = "";
+  if (!rows.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = emptyMsg || "검색 결과가 없습니다."; root.appendChild(p); return; }
+  const grid = document.createElement("div"); grid.className = "cards";
+  const doneG = new Set();
+  rows.forEach(i => {
+    const gm = numRe.exec(i.name);
+    if (gm) {
+      const gk = i.cat + "|" + gm[1]; if (doneG.has(gk)) return; doneG.add(gk);
+      grid.appendChild(groupCard(rows.filter(r => r.cat === i.cat && (numRe.exec(r.name) || [])[1] === gm[1]), showTag));
+      return;
+    }
+    const card = document.createElement("div"); card.className = "pcard";
+    if (showTag) { const tg = document.createElement("div"); tg.className = "tag"; tg.textContent = i.cat; card.appendChild(tg); }
+    const nm = document.createElement("div"); nm.className = "nm";
+    const pm = i.name.match(/^(.*?)\s*(\(.*\))$/);
+    if (pm && pm[1]) { nm.append(pm[1] + " "); const sub = document.createElement("span"); sub.className = "nm-sub"; sub.textContent = pm[2]; nm.appendChild(sub); } else nm.textContent = i.name;
+    card.appendChild(nm);
+    const dots = document.createElement("div"); dots.className = "dots"; dots.setAttribute("aria-hidden", "true");
+    card.classList.toggle("nodots", i.total > 5);
+    if (i.total <= 5) for (let k = 0; k < i.total; k++) {
+      const dot = document.createElement("i");
+      dot.onpointerenter = e => { if (e.pointerType === "mouse" && dot.classList.contains("r")) showRentTip(dot, i.key, k); };
+      dot.onpointerleave = e => { if (e.pointerType === "mouse") hideRentTip(); };
+      dot.onclick = e => { if (!dot.classList.contains("r")) return; e.stopPropagation(); if (e.pointerType === "mouse") return; if (rentTipFor === i.key + "#" + k) hideRentTip(); else showRentTip(dot, i.key, k); };
+      dots.appendChild(dot);
+    }   // 전체 개수 그대로, 대여중은 별도 아이콘
+    card.appendChild(dots);
+    const foot = document.createElement("div"); foot.className = "foot";
+    const cnt = document.createElement("span"); cnt.className = "cnt";
+    const step = document.createElement("div"); step.className = "step";
+    const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "\u2212"; minus.setAttribute("aria-label", i.name + " 수량 줄이기");
+    const out = document.createElement("output");
+    const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", i.name + " 수량 늘리기");
+    const bump = d => { const n = Math.max(0, Math.min(i.stock, (qty[i.key] || 0) + d)); const before = lockSig(); if (n) qty[i.key] = n; else delete qty[i.key]; pruneLocked(); renderSummary(); renderTabs(); clearErr("items"); paint(card, i); if (lockSig() !== before) renderCatalog(); };
+    minus.onclick = () => bump(-1); plus.onclick = () => bump(1);
+    step.append(minus, out, plus); foot.append(cnt, step); card.appendChild(foot);
+    paint(card, i); grid.appendChild(card);
+  });
+  root.appendChild(grid);
+}
+function selected() { return items.filter(i => qty[i.key]).map(i => ({ category: i.cat, name: i.name, qty: qty[i.key] })); }
+function renderSummary() {
+  const box = $("summary"); box.textContent = "";
+  const sel = mergeSel(selected());
+  const lab = g => g;
+  const sums = {}; items.forEach(i => { if (qty[i.key]) sums[lab(i.grp)] = (sums[lab(i.grp)] || 0) + qty[i.key]; });
+  $("mbText").textContent = Object.keys(sums).length ? ["카메라", "메모리카드", "렌즈", "삼각대", "조명", "기타"].filter(k => sums[k]).map(k => k + " " + sums[k]).join(" · ") : "선택한 물품 없음";
+  if (!sel.length) { const p = document.createElement("p"); p.className = "sum-empty"; p.textContent = "선택한 물품이 없습니다. 왼쪽에서 수량을 선택하세요."; box.appendChild(p); return; }
+  const cats = [...new Set(sel.map(x => x.category))];
+  cats.forEach(c => {
+    const h = document.createElement("div"); h.className = "sum-cat"; h.textContent = c; box.appendChild(h);
+    const ul = document.createElement("ul"); ul.className = "sum-list";
+    sel.filter(x => x.category === c).forEach(x => { const li = document.createElement("li"); const a = document.createElement("span"); a.textContent = x.name; const b = document.createElement("span"); b.className = "q"; b.textContent = "× " + x.qty; li.append(a, b); ul.appendChild(li); });
+    box.appendChild(ul);
+  });
+  const t = document.createElement("div"); t.className = "total";
+  t.innerHTML = "<span>합계</span><span></span>"; t.lastChild.textContent = sel.length + "종 " + sel.reduce((a, s) => a + s.qty, 0) + "개";
+  box.appendChild(t);
+}
+function showErr(k, m) { const e = document.querySelector('[data-for="' + k + '"]'); if (e) e.textContent = m; const f = $(k); if (f && f.classList) f.classList.add("bad"); }
+function clearErr(k) { const e = document.querySelector('[data-for="' + k + '"]'); if (e) e.textContent = ""; const f = $(k); if (f && f.classList) f.classList.remove("bad"); }
+$("q").oninput = () => { renderCam(); renderCatalog(); };
+const setBusy = b => document.querySelectorAll(".js-submit").forEach(x => { x.disabled = b; });
+["name","purpose","start"].forEach(k => $(k).addEventListener("input", () => clearErr(k)));
+
+// 신청 저장 (db 기능이 있을 때). 없으면 저장 없이 접수 내용만 보여줍니다.
+let dbp = null, isAdmin = false, allReqs = [], reqUnsub = null, reqsLoaded = false;
+function ensureSub() {
+  if (reqUnsub || !dbp) return;
+  reqUnsub = dbp.collection("requests").onSnapshot(snap => {
+    allReqs = snap.docs.map(x => Object.assign({ id: x.id }, x.data()));
+    reqsLoaded = true;
+    applyStock();
+    renderReturns();
+    scheduleSync();
+  }, () => { $("retNote").textContent = "신청 내역을 불러오지 못했습니다."; });
+}
+if (window.claude && claude.use) {
+  claude.use("db").then(d => { dbp = d; ensureSub(); renderReturns(); subInventory(); }).catch(() => {});
+  claude.use("mcp").then(m => { mcp = m; scheduleSync(); renderSync(); }).catch(() => {});
+  claude.use("user").then(u => u ? u.canEdit() : null).then(v => { isAdmin = v === true; $("navReturns").hidden = v === false; ensureSub(); renderReturns(); scheduleSync(); }).catch(() => {});
+}
+
+// list 시트의 개수(inventory 문서)를 기준으로 보유 수량을 덮어씁니다. 시트에 없는 품목은 코드의 기본값을 씁니다.
+let invUnsub = null, invMap = {};
+// 남은 개수 = 시트 개수(inventory) - 대여중인 신청(반납되지 않은 requests)
+function pendingOut(list) {
+  const out = {};
+  list.forEach(r => { if (!isDone(r)) (r.items || []).forEach(x => { const k = x.category + "|" + x.name; out[k] = (out[k] || 0) + (Number(x.qty) || 0); }); });
+  return out;
+}
+function applyStock(list) {
+  const out = pendingOut(list || allReqs);
+  let changed = false, clamped = false;
+  items.forEach(i => {
+    const t = i.key in invMap ? invMap[i.key] : i.total;
+    const s = Math.max(0, t - (out[i.key] || 0));
+    if (i.stock !== s) { i.stock = s; changed = true; }
+    if (qty[i.key] > s) { if (s) qty[i.key] = s; else delete qty[i.key]; clamped = true; changed = true; }
+  });
+  if (changed) {
+    pruneLocked(); renderTabs(); renderCam(); renderCatalog(); renderSummary();
+    if (clamped) $("msg").textContent = "다른 신청으로 남은 개수가 줄어 선택 수량을 조정했습니다.";
+  }
+}
+function subInventory() {
+  if (invUnsub || !dbp) return;
+  try {
+    invUnsub = dbp.collection("inventory").onSnapshot(snap => {
+      const map = {};
+      snap.docs.forEach(x => { const v = x.data() || {}; if (v.cat && v.name && Number.isFinite(Number(v.total))) map[v.cat + "|" + v.name] = Math.max(0, Math.floor(Number(v.total))); });
+      invMap = map; applyStock();
+    }, () => {});
+  } catch (e) {}
+}
+
+// 반납 관리 화면 (같은 페이지의 #returns 주소)
+const isDone = r => r.status === "반납완료" || r.status === "반납";
+function retRow(r, done) {
+  const row = document.createElement("div"); row.className = "rrow" + (done ? " done" : "");
+  const d = document.createElement("div"); d.className = "r-date"; d.textContent = r.start || "-";
+  const n = document.createElement("div"); n.className = "r-name"; n.textContent = r.name || "-";
+  if (r.purpose) { const m = document.createElement("span"); m.className = "r-memo"; m.textContent = r.purpose; n.appendChild(m); }
+  const it = document.createElement("div"); it.className = "r-items";
+  // 물품이 많을 때 읽기 쉽도록 종류별로 줄을 나눠 한 줄씩 보여줍니다 (카메라 → 렌즈 → 메모리카드 → 삼각대 → 조명 → 기타)
+  const ORDER = ["카메라", "렌즈", "메모리카드", "삼각대", "조명", "기타"];
+  const grpOf = x => /^카메라$/.test(x.category) ? "카메라" : /렌즈/.test(x.category) ? "렌즈" : /메모리카드|SD카드/.test(x.category) ? "메모리카드" : /삼각대|모노포드/.test(x.name) ? "삼각대" : /Fomex|Forza|소프트박스|A스탠드/.test(x.name) ? "조명" : "기타";
+  const buckets = {};
+  mergeSel(r.items || []).forEach(x => { (buckets[grpOf(x)] = buckets[grpOf(x)] || []).push(x); });
+  // 칩 없이 한 문단으로 이어 씁니다: 같은 종류는 쉼표로, 종류 사이는 | 로 구분하고 카메라만 굵게
+  let firstG = true;
+  ORDER.forEach(g => {
+    if (!buckets[g]) return;
+    if (!firstG) { const sep = document.createElement("span"); sep.className = "r-sep"; sep.textContent = "|"; it.appendChild(sep); }
+    firstG = false;
+    buckets[g].forEach((x, k) => {
+      if (k) it.append(", ");
+      const c = document.createElement("span"); c.className = "r-it" + (g === "카메라" ? " cam" : "");
+      c.append(x.name);
+      if (x.qty > 1 && !/[\u2460-\u2473]$/.test(x.name)) { const q = document.createElement("b"); q.className = "r-q"; q.textContent = " ×" + x.qty; c.appendChild(q); }
+      it.appendChild(c);
+    });
+  });
+  row.append(d, n, it);
+  if (done) {
+    const t = document.createElement("div"); t.className = "r-ret"; t.textContent = "반납 " + String(r.returnedAt || "").slice(0, 10);
+    const u = document.createElement("button"); u.type = "button"; u.className = "retbtn undo"; u.textContent = "실행취소";
+    u.onclick = async () => {
+      u.disabled = true;
+      try { await dbp.doc("requests/" + r.id).update({ status: "접수", returnedAt: "" }); }
+      catch (e) { u.disabled = false; $("retNote").textContent = "실행취소를 저장하지 못했습니다. 다시 시도하세요."; }
+    };
+    const box = document.createElement("div"); box.className = "r-act"; box.append(t, u); row.appendChild(box);
+  } else {
+    const b = document.createElement("button"); b.type = "button"; b.className = "retbtn"; b.textContent = "반납완료";
+    b.onclick = async () => {
+      b.disabled = true;
+      try { await dbp.doc("requests/" + r.id).update({ status: "반납완료", returnedAt: new Date().toISOString() }); }
+      catch (e) { b.disabled = false; $("retNote").textContent = "반납 처리를 저장하지 못했습니다. 다시 시도하세요."; }
+    };
+    row.appendChild(b);
+  }
+  return row;
+}
+function renderReturns() {
+  if ($("viewReturns").hidden) return;
+  const note = $("retNote"), A = $("retActive"), D = $("retDone");
+  A.textContent = ""; D.textContent = ""; $("retCount").textContent = ""; $("retDoneCount").textContent = "";
+  if (!dbp) { note.textContent = "저장소에 연결하는 중입니다."; return; }
+  if (!isAdmin) { note.textContent = "관리자(편집 권한)만 볼 수 있는 화면입니다."; return; }
+  note.textContent = "";
+  const cmp = (a, b) => String(a.start || "").localeCompare(String(b.start || "")) || String(a.name || "").localeCompare(String(b.name || ""), "ko") || String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+  const act = allReqs.filter(r => !isDone(r)).sort(cmp);
+  const done = allReqs.filter(isDone).sort((a, b) => String(b.returnedAt || "").localeCompare(String(a.returnedAt || ""))).slice(0, 50);
+  $("retCount").textContent = act.length + "건";
+  $("retDoneCount").textContent = done.length ? "최근 " + done.length + "건" : "";
+  if (!act.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "대여중인 신청이 없습니다."; A.appendChild(p); }
+  act.forEach(r => A.appendChild(retRow(r, false)));
+  if (!done.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "반납 완료된 내역이 없습니다."; D.appendChild(p); }
+  done.forEach(r => D.appendChild(retRow(r, true)));
+}
+// 대여 신청 내역을 Google 시트 log 시트에 기록 (관리자 화면이 열려 있을 때, 신청/반납 변경마다)
+const SHEET_ID = "1EPuWZwvZEPpKTeGQDMh5s4YoyCQan2VPG2K0iTi9GRk";
+let mcp = null, syncTimer = 0, lastSig = "", syncing = false, syncMsg = "";
+function renderSync() {
+  const el = $("syncStat"); if (!el) return;
+  el.textContent = !mcp ? "Google Sheets 연결 정보를 확인하는 중입니다." : (syncMsg || "변경이 생기면 log 시트에 자동으로 기록합니다.");
+}
+function logRows() {
+  const cmp = (a, b) => String(a.start || "").localeCompare(String(b.start || "")) || String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+  return allReqs.slice().sort(cmp).map(r => [r.start || "", r.name || "", mergeSel(r.items || []).map(x => x.qty > 1 ? x.name + " × " + x.qty : x.name).join(", "), isDone(r) ? "O" : "X"]);
+}
+function scheduleSync() {
+  if (!isAdmin || !mcp || !reqsLoaded) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => syncLog(false), 1500);
+}
+async function syncLog(manual) {
+  if (!isAdmin || !mcp || !reqsLoaded || syncing) return;
+  const rows = logRows(), sig = JSON.stringify(rows);
+  if (!manual && sig === lastSig) return;
+  syncing = true; syncMsg = "시트에 기록하는 중…"; renderSync();
+  try {
+    if (rows.length) await mcp.callTool("Google Sheets", "update_values", { spreadsheetId: SHEET_ID, range: "log!A2:D" + (rows.length + 1), values: rows });
+    await mcp.callTool("Google Sheets", "batch_clear_values", { spreadsheetId: SHEET_ID, ranges: ["log!A" + (rows.length + 2) + ":D1000"] });
+    lastSig = sig;
+    const t = new Date(); syncMsg = "log 시트에 기록했습니다 (" + rows.length + "건, " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + ")";
+  } catch (e) {
+    const c = e && e.code;
+    syncMsg = c === "server_not_connected" ? "Google Sheets 연결이 필요합니다. claude.ai 설정에서 연결한 뒤 다시 누르세요."
+      : (c === "approval_required" || c === "not_granted") ? "시트 쓰기 승인이 필요합니다. 아래 버튼을 눌러 다시 시도하세요."
+      : "시트에 기록하지 못했습니다" + (c ? " (" + c + ")" : "") + ". 아래 버튼으로 다시 시도하세요.";
+  } finally { syncing = false; renderSync(); }
+}
+$("syncBtn").onclick = () => syncLog(true);
+
+function route() {
+  const r = location.hash === "#returns";
+  $("viewApply").hidden = r; $("viewReturns").hidden = !r;
+  document.body.classList.toggle("on-returns", r);
+  if (r) renderReturns();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  ["name","purpose","start","items"].forEach(clearErr);
+  $("msg").textContent = "";
+  let ok = true;
+  const v = k => $(k).value.trim();
+  if (!v("name")) { showErr("name", "이름을 입력하세요."); ok = false; }
+  if (!v("start")) { showErr("start", "대여일을 선택하세요."); ok = false; }
+  else if (v("start") < today) { showErr("start", "오늘 이후 날짜를 선택하세요."); ok = false; }
+  const sel = selected();
+  if (!sel.length) { showErr("items", "대여할 물품을 한 개 이상 선택하세요."); ok = false; }
+  if (!ok) { const f = document.querySelector(".bad, .err:not(:empty)"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+
+  const id = "R" + today.replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const rec = { id, name: v("name"), purpose: v("purpose"), start: v("start"), items: sel, status: "접수", createdAt: new Date().toISOString() };
+  setBusy(true);
+  if (!dbp) { setBusy(false); showDone(rec, false); return; }
+  try {
+    // 동시에 신청해도 남은 개수를 넘지 않도록 짧은 잠금을 잡고 최신 내역으로 다시 확인합니다.
+    const holder = "t" + Math.random().toString(36).slice(2);
+    let got = false;
+    for (let a = 0; a < 6 && !got; a++) {
+      const r = await dbp.doc("locks/submit").acquire({ holder, ttlMs: 8000 });
+      if (r && r.acquired) got = true; else await new Promise(res => setTimeout(res, 600));
+    }
+    if (!got) { $("msg").textContent = "다른 신청을 처리하고 있습니다. 잠시 후 다시 눌러주세요."; return; }
+    const snap = await dbp.collection("requests").get();
+    const list = snap.docs.map(x => Object.assign({ id: x.id }, x.data()));
+    const out = pendingOut(list);
+    const short = sel.filter(s => { const it = items.find(i => i.key === s.category + "|" + s.name); const t = it ? (it.key in invMap ? invMap[it.key] : it.total) : 0; return !it || s.qty > t - (out[it.key] || 0); });
+    if (short.length) {
+      allReqs = list; applyStock();
+      $("msg").textContent = "남은 개수가 부족해 신청하지 못했습니다: " + short.map(s => s.name).join(", ") + ". 수량을 확인한 뒤 다시 신청하세요.";
+      return;
+    }
+    await dbp.doc("requests/" + id).set(rec);
+    allReqs = list.concat([rec]); applyStock();
+    showDone(rec, true);
+  } catch (e) {
+    $("msg").textContent = "신청을 저장하지 못했습니다. 네트워크를 확인한 뒤 다시 시도하세요.";
+  } finally {
+    setBusy(false);
+  }
+});
+function showDone(r, saved) {
+  try { localStorage.setItem("rentalName", r.name); } catch (e) {}
+  $("form").hidden = true; $("done").hidden = false;
+  $("doneNo").textContent = r.id;
+  const b = $("doneBody"); b.textContent = "";
+  const lines = [[r.name, r.start, r.purpose].filter(Boolean).join(" · "), mergeSel(r.items).map(s => s.name + " × " + s.qty).join(", ")];
+  lines.forEach(t => { const p = document.createElement("p"); p.textContent = t; p.style.margin = "0 0 6px"; b.appendChild(p); });
+  if (!saved) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "이 화면에서는 신청 내용이 서버에 저장되지 않았습니다. 신청번호를 담당자에게 알려주세요."; b.appendChild(p); }
+  window.scrollTo({ top: 0 });
+}
+$("again").onclick = () => {
+  Object.keys(qty).forEach(k => delete qty[k]);
+  $("form").reset(); $("start").value = today; try { const n0 = localStorage.getItem("rentalName"); if (n0) $("name").value = n0; } catch (e) {} $("form").hidden = false; $("done").hidden = true; renderTabs(); renderCam(); renderCatalog(); renderSummary();
+};
+renderTabs(); renderCam(); renderCatalog(); renderSummary();
+route();
+</script>
+
+</body></html>
